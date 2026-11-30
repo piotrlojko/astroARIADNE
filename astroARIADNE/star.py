@@ -524,9 +524,10 @@ class Star:
         params = dict()  # params for isochrones.
         if self.temp is not None and self.temp_e != 0:
             params['Teff'] = (self.temp, self.temp_e)
-        if self.lum is not None and self.lum != 0:
+        if self.lum is not None and self.lum > 0 and (self.lum_e or 0) > 0:
+            # sigma(log10 L) = sigma_L / (L ln 10)
             params['LogL'] = (np.log10(self.lum),
-                              np.log10(self.lum_e))
+                              self.lum_e / (self.lum * np.log(10)))
         if self.get_rad and self.rad is not None and self.rad != 0:
             params['radius'] = (self.rad, self.rad_e)
         params['parallax'] = (self.plx, self.plx_e)

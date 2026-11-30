@@ -1758,7 +1758,7 @@ class Fitter:
 
         """
         out = dict()
-        logdat = '#Parameter\tmedian\tupper\tlower\t3sig_CI\n'
+        logdat = '#Parameter\tpeak\tupper\tlower\t3sig_low\t3sig_up\n'
         log_out = self.out_folder + '/' + 'best_fit.dat'
         if self._engine == 'multinest':
             lnz, lnzer, posterior_samples = self.multinest_results(
@@ -2238,8 +2238,8 @@ class Fitter:
 
         """
         out = dict()
-        logdat_samples = '#Parameter\tmedian\tupper\tlower\t3sig_low\t3sig_up\n'
-        logdat_average = '#Parameter\tmedian\tupper\tlower\t3sig_low\t3sig_up\n'
+        logdat_samples = '#Parameter\tpeak\tupper\tlower\t3sig_low\t3sig_up\n'
+        logdat_average = '#Parameter\tpeak\tupper\tlower\t3sig_low\t3sig_up\n'
         log_out_samples = f'{self.out_folder}/best_fit_sample.dat'
         log_out_average = f'{self.out_folder}/best_fit_average.dat'
         prob_out = f'{self.out_folder}/model_probabilities.dat'
@@ -2269,14 +2269,12 @@ class Fitter:
         # If normalization constant was fitted, create a distribution of radii.
 
         if use_norm and star.dist != -1:
+            # weighted_average holds the same mixture (bayesian_model_average)
             rad_sampled = self._get_rad(
                 out['weighted_samples']['norm'], star.dist, star.dist_e
             )
-            rad_averageed = self._get_rad(
-                out['weighted_average']['norm'], star.dist, star.dist_e
-            )
             out['weighted_samples']['rad'] = rad_sampled
-            out['weighted_average']['rad'] = rad_averageed
+            out['weighted_average']['rad'] = rad_sampled
 
         # Create a distribution of masses
 
@@ -2548,9 +2546,18 @@ class Fitter:
         norm: bool
             Flag indicating if the normalization factor was fit for.
         nsamples: int
-            The number of samples to sample from the averaged distribution.
+            The number of samples to sample from the averaged distribution
+            (None or 'max': as many as all grids' posteriors together).
         c: str, optional
             Termcolor color.
+
+        The model-averaged posterior is the evidence-weighted mixture of the
+        grids' posteriors: each draw picks a grid with probability equal to
+        its weight and then one of that grid's posterior samples, whole, so
+        every parameter of a draw comes from the same sample and their
+        correlations (and the quantities derived from them) are kept.
+        ``weighted_samples`` and ``weighted_average`` both hold this mixture
+        (the latter name is kept for compatibility).
 
         """
         evidences = []
@@ -2590,35 +2597,26 @@ class Fitter:
         out['weighted_average'] = dict()
 
         print(colored('\t\t*** AVERAGING POSTERIOR SAMPLES ***', c))
-        for k in tqdm(post_samples[0].keys()):
-            if k in ban:  # Skip things that are not main parameters.
-                continue
-            try:  # Skip fixed params.
-                len(post_samples[0][k])
-            except TypeError:
-                continue
-            traces = []
-            extended_weights = []
-            out['weighted_samples'][k] = np.zeros(nsamples)
-            out['weighted_average'][k] = np.zeros(nsamples)
+        # Sampled parameters (fixed ones are scalars) that every grid has.
+        lengths = np.array([len(o['loglike']) for o in post_samples])
+        keys = [k for k in post_samples[0] if k not in ban
+                and all(np.ndim(o.get(k)) == 1 and len(o[k]) == n
+                        for o, n in zip(post_samples, lengths))]
+        if nsamples is None or nsamples == 'max':
+            nsamples = int(lengths.sum())
+        nsamples = int(nsamples)
+        # Mixture: a grid per draw (probability = its weight), then a whole
+        # posterior sample (row) of that grid.
+        rng = np.random.default_rng()
+        grid_of = rng.choice(len(post_samples), size=nsamples, p=weights)
+        row_of = (rng.random(nsamples) * lengths[grid_of]).astype(int)
+        for k in keys:
+            vals = np.empty(nsamples)
             for i, o in enumerate(post_samples):
-                # This is for the weighted sampling.
-                traces.append(o[k])
-                extended_weights.append(np.ones(len(o[k])) * weights[i])
-                # This is for the weighted averaging.
-                # The weighted averaging consists of taking the weighted
-                # average of the posterior samples, supersampled to maked them
-                # coincide in length.
-                weighted_samples = choice(o[k], nsamples) * weights[i]
-                out['weighted_average'][k] += weighted_samples
-            # Do the weighted sampling. For this we're going to estimate the
-            # KDE of the 'master' posterior built by taking random samples
-            # from each model where the number of samples is proportional
-            # to the model's relative probability. This is equivalent
-            # to taking the KDE of each model and then do the weighted average
-            avg_kde = st.gaussian_kde(np.concatenate(traces),
-                                   weights=np.concatenate(extended_weights))
-            out['weighted_samples'][k] = avg_kde.resample(nsamples)[0]
+                sel = grid_of == i
+                vals[sel] = np.asarray(o[k], dtype=float)[row_of[sel]]
+            out['weighted_samples'][k] = vals
+            out['weighted_average'][k] = vals
         # Now we save the evidences.
         out['evidences'] = dict()
         for e, g in zip(evidences, grids):
@@ -2728,8 +2726,9 @@ class Fitter:
 
         params['mass'] = (bf['grav_mass'], max(unc['grav_mass']))
         if self.star.lum != 0 and self.star.lum_e != 0:
+            # sigma(log10 L) = sigma_L / (L ln 10)
             params['logL'] = (np.log10(bf['lum']),
-                              abs(np.log10(max(unc['lum']))))
+                              max(unc['lum']) / (bf['lum'] * np.log(10)))
         mags = self.star.mags[iso_mask == 1]
         mags_e = self.star.mag_errs[iso_mask == 1]
         names = self.star.filter_names[iso_mask == 1]

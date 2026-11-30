@@ -1455,25 +1455,16 @@ class SEDPlotter:
                              color=colors[j % len(colors)])
                     ax2.plot(xx1, kde(xx2) * popt[2], lw=2, alpha=1,
                              color=colors[j % len(colors)])
-                # The same but for the weighted samples
+                # The model-averaged posterior (the weight-mixture of the
+                # grids'; weighted_average holds the same samples)
                 n, bins, patches = ax1.hist(
                     self.out['weighted_samples'][param], alpha=.3,
-                    bins=20, label='Weighted sampling', density=True,
+                    bins=20, label='Model average', density=True,
                     color='tab:cyan'
                 )
                 kde = gaussian_kde(self.out['weighted_samples'][param])
                 xx = np.linspace(bins[0], bins[-1], 300)
                 ax1.plot(xx, kde(xx), color='tab:cyan', lw=2, alpha=1, ls='--')
-
-                # Now ditto for the weighted average
-                n, bins, patches = ax1.hist(
-                    self.out['weighted_average'][param], alpha=.3,
-                    bins=20, label='Weighted average', density=True,
-                    color='tab:pink'
-                )
-                kde = gaussian_kde(self.out['weighted_average'][param])
-                xx = np.linspace(bins[0], bins[-1], 300)
-                ax1.plot(xx, kde(xx), color='tab:pink', lw=2, alpha=1, ls='-.')
                 lab = self._param_label(param)
                 # Normal
                 ax1.set_ylabel('PDF',

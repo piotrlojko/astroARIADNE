@@ -134,6 +134,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   local editable isochrones.
 
 ### Fixed
+- **Reported uncertainties were ~1.6x too wide.** `best_fit*.dat` (and the
+  `uncertainties_*` / `confidence_interval_*` entries of the outputs) took
+  the number of bins holding 68% of a posterior from a 499-bin histogram and
+  applied it to a 300-point KDE, so the "1 sigma" interval held ~87-90% of
+  the samples (+-1.64 for a unit Gaussian) and the "3 sigma" one was wrong
+  too. The intervals are now the shortest ones holding 68.3% and 99.7% of
+  the samples (`utils.hdr_interval`), around the KDE peak of the marginal
+  posterior. The tables also said `median` for that peak and wrote the 1
+  sigma bounds under `3sig_low` / `3sig_up`: the columns are now `peak`,
+  `upper`, `lower`, `3sig_low`, `3sig_up`, and the last two hold the 3 sigma
+  interval. `credibility_interval_hdr` computes the probability mass on its
+  own grid (its `cdf` argument is ignored).
+- **BMA posteriors lost the correlations between parameters.** Each
+  parameter of `weighted_samples` was resampled separately from its own KDE,
+  so the luminosity, gravitational mass and angular diameter computed from
+  them combined unrelated Teff, R, log g and distance samples (for HD 133729
+  the secondary's luminosity came out 61% uncertain instead of 11%), and
+  the KDE spilled past prior bounds. `weighted_average` (weight x sample,
+  summed over grids) is not a model average at all and shrank the errors of
+  multi-grid fits. Both now hold the mixture of the grids' posteriors: each
+  draw picks a grid with its BMA weight and one of its posterior samples,
+  whole. `n_samples = None` / `'max'` (draw as many as the grids have
+  together) works again; it used to fail.
+- **The luminosity constraint of the MIST fits had a wrong uncertainty.** The
+  log g estimate (`Star.estimate_logg`) and the age/mass fit used
+  log10(sigma_L) as the error of log10 L (1.1 dex for L = 77 +- 13 Lsun,
+  negative for sigma_L < 1) instead of sigma_L / (L ln 10).
 - **The excess scatter of the band after a fixed one was reported in the
   wrong magnitudes.** The output converts each term's samples from flux to
   magnitudes with its band's flux, but counted only the free terms, so after

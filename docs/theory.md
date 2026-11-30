@@ -214,12 +214,18 @@ $$
 p(\vartheta \mid D) = \sum_{k=1}^{M} w_k\; p(\vartheta \mid D, G_k).
 $$
 
-ARIADNE realises this two ways: a **weighted resampling** of all per-grid chains
-into a master posterior (then summarised via KDE), and a **weighted average** of
-the per-grid posteriors supersampled to a common length. Either way the reported
+ARIADNE draws from this mixture directly: each draw picks grid $k$ with
+probability $w_k$ and then one of that grid's posterior samples, whole, so the
+parameters of a draw stay mutually consistent and their correlations survive
+into derived quantities ($L$, $M$, angular diameter). (`weighted_samples` and
+`weighted_average` in the output both hold this mixture.) The reported
 parameter uncertainties absorb the spread *between* grids, not just the
 statistical scatter *within* one — the central reason to prefer BMA over picking
 a single best-fitting atmosphere.
+
+Each parameter is summarised by the peak of its marginal posterior (a Gaussian
+KDE) and the shortest intervals holding 68.3% and 99.7% of the samples (the
+1 sigma and 3 sigma columns of `best_fit*.dat`).
 
 ```{note}
 BMA only makes sense when the grids being averaged share the same prior volume

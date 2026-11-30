@@ -877,7 +877,10 @@ After **ARIADNE** has finished running, it will output a series of files and
 plots showing the results of the fit and other information.
 
 The most important file is the `best_fit.dat` which contains the best fiting
-parameters with the 1 sigma error bars and the 3 sigma confidence interval.
+parameters with the 1 sigma error bars and the 3 sigma confidence interval: for
+each parameter the peak of its posterior, the distances from it to the ends of
+the shortest interval holding 68.3% of the samples, and the ends of the
+shortest interval holding 99.7%.
 Then there are pickle files for each of the used models plus a last one for the
 BMA, these contain raw information about the results. There is a `prior.dat`
 file that shows the priors used and a `mags.dat` file with the used magnitudes

@@ -9,7 +9,7 @@ __all__ = ['estimate_pdf', 'estimate_cdf', 'norm_fit', 'credibility_interval',
            'get_band_tag', 'excess_scatter_name', 'is_excess_scatter',
            'excess_scatter_label', 'upgrade_legacy_names',
            'EXCESS_SCATTER_SUFFIX', 'get_noise_name', 'create_dir',
-           'execution_time', 'out_filler']
+           'execution_time', 'out_filler', 'hdr_interval']
 
 import os
 import pickle
@@ -94,7 +94,7 @@ def credibility_interval(post, alpha=1.):
     return med, low, up
 
 
-def credibility_interval_hdr(xx, pdf, cdf, sigma=1.):
+def credibility_interval_hdr(xx, pdf, cdf=None, sigma=1.):
     """Calculate the highest density region for an empirical distribution.
 
     Reference: Hyndman, Rob J. 1996
@@ -102,11 +102,13 @@ def credibility_interval_hdr(xx, pdf, cdf, sigma=1.):
     Parameters
     ----------
     xx: array_like
-        The x values of the PDF (and the y values of the CDF).
+        The x values of the PDF, evenly spaced.
     pdf: array_like
-        The PDF of the distribution.
-    cdf: array_like
-        The CDF of the distribution.
+        The PDF of the distribution at ``xx``.
+    cdf: array_like, optional
+        Ignored; kept for backward compatibility. The probability mass is
+        taken from ``pdf`` on the same grid (a CDF from another binning gave
+        regions ~1.6x too wide).
     sigma: float
         The confidence level in sigma notation. (e.g. 1 sigma = 68%)
 
@@ -119,27 +121,57 @@ def credibility_interval_hdr(xx, pdf, cdf, sigma=1.):
     high: float
         The maximum value of the HDR.
 
-    Note: The HDR is capable of calculating more robust credible regions
-    for multimodal distributions. It is identical to the usual probability
-    regions of symmetric about the mean distributions. Using this then should
-    lead to more realistic errorbars and 3-sigma intervals for multimodal
-    outputs.
+    Note: for a multimodal distribution the region is reported as the single
+    interval spanning all its parts.
 
     """
-    # Get best fit value
+    xx = np.asarray(xx, dtype=float)
+    pdf = np.asarray(pdf, dtype=float)
     best = xx[np.argmax(pdf)]
     z = erf(sigma / np.sqrt(2))
-    # Sort the pdf in reverse order
+    # Grid points from the highest density down, until they hold 100*z% of
+    # the probability.
     idx = np.argsort(pdf)[::-1]
-    # Find where the CDF reaches 100*z%
-    idx_hdr = np.where(cdf >= z)[0][0]
-    # Isolate the HDR
-    hdr = pdf[idx][:idx_hdr]
-    # Get the minimum density
-    hdr_min = hdr.min()
-    # Get CI
-    low = xx[pdf > hdr_min].min()
-    high = xx[pdf > hdr_min].max()
+    mass = np.cumsum(pdf[idx])
+    mass /= mass[-1]
+    keep = idx[:np.searchsorted(mass, z) + 1]
+    return best, xx[keep].min(), xx[keep].max()
+
+
+def hdr_interval(samples, sigma=1.):
+    """Peak and highest-density interval of a posterior sample.
+
+    The interval is the shortest one holding a fraction ``erf(sigma /
+    sqrt(2))`` of the samples (68.3% for ``sigma=1``); for a unimodal
+    distribution it is the highest-density region, and for a Gaussian it is
+    the mean +- ``sigma`` standard deviations. The peak is the maximum of a
+    Gaussian KDE evaluated inside the ``sigma=3`` interval.
+
+    Returns
+    -------
+    best, low, high : float
+    """
+    x = np.sort(np.asarray(samples, dtype=float).ravel())
+    x = x[np.isfinite(x)]
+    n = x.size
+    if n < 2:
+        raise ValueError('need at least two finite samples')
+
+    def shortest(s):
+        k = min(max(int(np.ceil(erf(s / np.sqrt(2)) * n)), 1), n)
+        widths = x[k - 1:] - x[:n - k + 1]
+        i = int(np.argmin(widths))
+        return x[i], x[i + k - 1]
+
+    low, high = shortest(sigma)
+    lo3, hi3 = shortest(3.)
+    if hi3 > lo3:
+        xx = np.linspace(lo3, hi3, 512)
+        # every k-th sorted sample: a stratified subset, plenty for the peak
+        kde = gaussian_kde(x[::max(n // 20000, 1)])
+        best = xx[np.argmax(kde(xx))]
+    else:                      # all samples equal
+        best = lo3
     return best, low, high
 
 
@@ -289,7 +321,7 @@ def end(coordinator, elapsed_time, out_folder, engine, use_norm,
     print(colored(f'{_T}Fitting finished.', c))
     print(colored(f'{_T}Best fit parameters are:', c))
     print()
-    hdr = f'{_T}{"Parameter":24s}  {"Median":>12s}  {chr(0x00B1) + "1" + chr(0x03c3) + " CI":>20s}  {"3" + chr(0x03c3) + " CI":>20s}'
+    hdr = f'{_T}{"Parameter":24s}  {"Peak":>12s}  {chr(0x00B1) + "1" + chr(0x03c3) + " CI":>20s}  {"3" + chr(0x03c3) + " CI":>20s}'
     print(colored(hdr, c))
     print(colored(f'{_T}{"-" * 82}', c))
 
@@ -338,7 +370,7 @@ def end(coordinator, elapsed_time, out_folder, engine, use_norm,
     # Per-band excess scatter (magnitudes), added in quadrature to each
     # band's error.
     print()
-    print(colored(f'{_T}{"Excess scatter (mag)":24s}  {"Median":>12s}  {chr(0x00B1) + "1" + chr(0x03c3) + " CI":>20s}  {"3" + chr(0x03c3) + " CI":>20s}', c))
+    print(colored(f'{_T}{"Excess scatter (mag)":24s}  {"Peak":>12s}  {chr(0x00B1) + "1" + chr(0x03c3) + " CI":>20s}  {"3" + chr(0x03c3) + " CI":>20s}', c))
     print(colored(f'{_T}{"-" * 82}', c))
     for i, p in enumerate(order):
         if not is_excess_scatter(p):
@@ -507,11 +539,9 @@ def out_filler(samp, logdat, param, name, out, fmt='f', fixed=False,
         raise Exception('Method is wrong!')
     if fixed is False:
         try:
-            xx, pdf = estimate_pdf(samp)
-            cdf = estimate_cdf(samp, hdr=True)
-            best, lo, up = credibility_interval_hdr(xx, pdf, cdf, sigma=1)
-            _, lo3, up3 = credibility_interval_hdr(xx, pdf, cdf, sigma=3)
-        except ValueError:
+            best, lo, up = hdr_interval(samp, sigma=1)
+            _, lo3, up3 = hdr_interval(samp, sigma=3)
+        except (ValueError, np.linalg.LinAlgError):
             wrn = f'HDR failed for parameter {param}, reverting to regular CI'
             wrn += ' calculation. Be sure to check the histograms afterwards'
             wrn += ' for diagnosis.'
@@ -524,7 +554,7 @@ def out_filler(samp, logdat, param, name, out, fmt='f', fixed=False,
         logdat += f'{up - best:.4{fmt}}\t{best - lo:.4{fmt}}\t'
 
         out[f'confidence_interval_{method}'][param] = (lo3, up3)
-        logdat += f'{lo:.4{fmt}}\t{up:.4{fmt}}\n'
+        logdat += f'{lo3:.4{fmt}}\t{up3:.4{fmt}}\n'
     else:
         out[f'best_fit_{method}'][param] = fixed
         out[f'uncertainties_{method}'][param] = np.nan
