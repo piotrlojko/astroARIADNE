@@ -16,7 +16,7 @@ marker_model D
 marker_colors aqua
 filter_cmap turbo
 marker_colors_irx lightcoral
-marker_colors_model mediumslateblue
+marker_colors_model deeppink
 marker_colors_model_irx orangered
 scatter_alpha 0.85
 model_color black

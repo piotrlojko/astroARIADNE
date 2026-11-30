@@ -100,7 +100,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   coloured by filter, and a legend beside the plot names the filters from
   bluest to reddest. In `SED.png` a second legend names the model curves and
   explains the markers (observed circles, synthetic-photometry diamonds). The
-  wavelength axis is labelled 0.1, 0.2, 0.3, 0.5, 1, 2, ... um.
+  diamonds are deeppink by default (`marker_colors_model`), and on the flux
+  panel the observed circles are filled opaque (`scatter_alpha` still sets
+  their edges and the residual-panel circles). The wavelength axis is
+  labelled 0.1, 0.2, 0.3, 0.5, 1, 2, ... um.
 - **The per-band "noise" terms are now called excess scatter.** The
   parameters are `<band>_excess_scatter` (e.g. `W1_excess_scatter`,
   `IUE.1250-1300_excess_scatter`) instead of `<band>_noise`, in

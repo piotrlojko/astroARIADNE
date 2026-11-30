@@ -381,6 +381,22 @@ def test_end_to_end_binary_fit_and_plots(tmp_path, grids):
              for ln in plt.gcf().axes[0].get_lines()}
     assert style['Primary'] == style['Secondary'] == ('-', 0.8)
     assert style['Sum'] == ('-', None)
+    # Markers: on the flux panel the observed circles are filled opaque and
+    # the synthetic photometry is open deeppink diamonds; the residual
+    # circles keep scatter_alpha.
+    from matplotlib.collections import PathCollection
+
+    def scat(a):
+        return [c for c in a.collections if isinstance(c, PathCollection)]
+    obs, mod = scat(ax)[:2]
+    assert np.all(obs.get_facecolors()[:, 3] == 1)
+    assert obs.get_alpha() is None
+    np.testing.assert_allclose(mod.get_edgecolors()[0],
+                               plt.matplotlib.colors.to_rgba('deeppink'))
+    assert len(mod.get_facecolors()) == 0
+    assert mod.get_linewidths()[0] == 1.5
+    (res,) = scat(ax_r)
+    assert res.get_alpha() == p.scatter_alpha == 0.85
     plt.close('all')
     p.plot_corner()
     assert (tmp_path / 'plots' / 'SED.png').exists()

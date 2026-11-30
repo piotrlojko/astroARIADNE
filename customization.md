@@ -34,7 +34,7 @@ error_alpha alpha
 - `marker_model` corresponds to the marker for the synthetic photometry.
 - `marker_colors` is the color for the original photometry. You can find the possible colors [here](https://matplotlib.org/gallery/color/named_colors.html)
 - `marker_colors_model` is the color for the synthetic photometry.
-- `scatter_alpha` is the alpha or transparency value for the original photometry markers. Value must be between 0 and 1 where 1 is opaque and 0 transparent.
+- `scatter_alpha` is the alpha or transparency value for the original photometry markers. Value must be between 0 and 1 where 1 is opaque and 0 transparent. On the flux panel of the model SED plot (`SED.pdf`/`SED.png`) it applies only to the circles' edges; their fill is always opaque.
 - `model_color` is the color for the model line.
 - `error_color` is the color for the original photometry errorbars
 - `error_alpha` is the alpha or transparency value for the original photometry errorbars.

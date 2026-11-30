@@ -21,6 +21,7 @@ from astropy.table import Table
 from extinction import apply
 from isochrones.interp import DFInterpolator
 from matplotlib.collections import LineCollection
+from matplotlib.colors import to_rgba
 from matplotlib.gridspec import GridSpec
 from PyAstronomy import pyasl
 from scipy.optimize import curve_fit
@@ -532,6 +533,8 @@ class SEDPlotter:
     # Error-bar style: the measurement error solid with small caps, in front
     # of the fit's total uncertainty, dotted and without caps.
     _CAP = 2.5
+    # Edge width of the open synthetic-photometry diamonds.
+    _MODEL_MARKER_LW = 1.5
 
     def _error_bars(self, ax, x, y, xerr, yerr_obs, color, yerr_tot=None):
         """A point's bandpass and measurement error (solid, small caps) and,
@@ -979,15 +982,17 @@ class SEDPlotter:
         for w, fl, bp, eo, et, c in zip(self.wave, self.flux, self.bandpass,
                                         self.flux_er, errors, colors):
             self._error_bars(ax, w, fl * w, bp, eo * w, c, yerr_tot=et * w)
+        # Opaque fills here; the edges keep scatter_alpha, as do the
+        # residual-panel circles.
         ax.scatter(self.wave, self.flux * self.wave,
-                   edgecolors='black', linewidths=0.6, marker=self.marker,
-                   c=colors, s=self.scatter_size, zorder=2,
-                   alpha=self.scatter_alpha)
+                   edgecolors=to_rgba('black', self.scatter_alpha),
+                   linewidths=0.6, marker=self.marker,
+                   facecolors=colors, s=self.scatter_size, zorder=2)
         ax.scatter(self.wave, self.model * self.wave,
                    marker=self.marker_model,
                    edgecolors=self.marker_colors_model,
                    s=self.scatter_size * 1.6,
-                   facecolor='none', zorder=3, lw=2)
+                   facecolor='none', zorder=3, lw=self._MODEL_MARKER_LW)
 
         if self.irx:
             ax.errorbar(self.irx_wave, self.irx_flux * self.irx_wave,
@@ -1079,7 +1084,8 @@ class SEDPlotter:
                 ax, r'$\pm\sigma_{\rm tot}$ (with fitted excess scatter $s$)',
                 total=True),
             Line2D([], [], ls='', marker=self.marker_model, ms=ms * 1.1,
-                   mfc='none', mec=self.marker_colors_model, mew=2,
+                   mfc='none', mec=self.marker_colors_model,
+                   mew=self._MODEL_MARKER_LW,
                    label='Model (synthetic photometry)'),
         ]
         if self.irx:
