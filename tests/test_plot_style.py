@@ -123,7 +123,26 @@ def test_value_titles_round_to_the_error(tmp_path):
     p.binary = True
     assert p._value_title('teff', 11079., 11946., 10663.).startswith(
         r'$T_{\rm eff,1} = ')
-    assert p._param_label('rad') == r'$R_1$ (R$_{\odot}$)'
+    assert p._param_label('rad') == r'$R_1\;\left[{\rm R}_{\odot}\right]$'
+
+
+def test_units_are_in_sized_square_brackets(tmp_path):
+    from astroARIADNE.plotter import (_FLUX_LABEL, _RESIDUAL_LABEL,
+                                      _SIGMA_TOT_LEGEND, _WAVE_LABEL)
+    p = _plotter(tmp_path)
+    labels = [_FLUX_LABEL, _WAVE_LABEL, _RESIDUAL_LABEL] + [
+        p._param_label(k) for k in ('teff', 'teff2', 'dist', 'rad', 'rad2',
+                                    'mass', 'Av')]
+    for lab in labels:
+        assert lab.count(r'\left[') == lab.count(r'\right]') == 1, lab
+        assert '(' not in lab, lab
+    # no unit, no brackets
+    assert p._param_label('logg') == r'$\log g$'
+    # the residuals' unit is sigma_tot, defined (in quadrature) in the legend
+    assert _RESIDUAL_LABEL.endswith(r'$\left[\sigma_{\rm tot}\right]$')
+    assert _SIGMA_TOT_LEGEND.endswith(
+        r',' '\n' r'$\sigma_{\rm tot}^2 = \sigma_{\rm obs}^2 + s^2$)')
+    assert r'\sqrt' not in _SIGMA_TOT_LEGEND
 
 
 def test_grid_labels():

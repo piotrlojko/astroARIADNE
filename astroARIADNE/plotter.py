@@ -47,11 +47,18 @@ _GRID_LABELS = {
 }
 
 
-
-
+# Units go in square brackets sized to their content (\left[ \right]).
 _FLUX_LABEL = r'$\lambda F_\lambda \;\left[{\rm erg}\; {\rm cm}^{-2}\; {\rm s}^{-1} \right]$'
 _WAVE_LABEL = r'$\lambda \;\left[ \mu{\rm m}\right]$'
-_SIGMA_TOT_LABEL = r'$\sigma_{\rm tot} = \sqrt{\sigma_{\rm obs}^2 + s^2}$'
+_RESIDUAL_LABEL = 'Residuals\n' r'$\left[\sigma_{\rm tot}\right]$'
+# Legend entry of the total-uncertainty bars, with sigma_tot's definition.
+_SIGMA_TOT_LEGEND = (r'$\pm\sigma_{\rm tot}$ (with fitted excess scatter $s$),'
+                     '\n' r'$\sigma_{\rm tot}^2 = \sigma_{\rm obs}^2 + s^2$')
+
+
+def _unit(unit):
+    """Mathtext of a unit in square brackets sized to their content."""
+    return rf'\left[{unit}\right]'
 
 
 def filter_label(name):
@@ -488,12 +495,12 @@ class SEDPlotter:
         }.get(param)
         if sym is None:
             return param
-        unit = {'teff': 'K', 'teff2': 'K', 'dist': 'pc',
-                'rad': r'R$_{\odot}$', 'rad2': r'R$_{\odot}$',
-                'mass': r'M$_{\odot}$', 'Av': 'mag'}.get(param)
+        unit = {'teff': r'{\rm K}', 'teff2': r'{\rm K}', 'dist': r'{\rm pc}',
+                'rad': r'{\rm R}_{\odot}', 'rad2': r'{\rm R}_{\odot}',
+                'mass': r'{\rm M}_{\odot}', 'Av': r'{\rm mag}'}.get(param)
         if not units:
             return sym
-        return f'${sym}$' + (f' ({unit})' if unit else '')
+        return f'${sym}' + (rf'\;{_unit(unit)}' if unit else '') + '$'
 
     def _value_title(self, param, value, upper, lower):
         """Corner-plot title: value with asymmetric errors, quoted to two
@@ -1052,14 +1059,7 @@ class SEDPlotter:
         ax.set_yscale('log', nonpositive='clip')
         ax_r.set_xlabel(_WAVE_LABEL, fontsize=self.fontsize)
         ax.set_ylabel(_FLUX_LABEL, fontsize=self.fontsize)
-        ax_r.set_ylabel('Residuals\n' + r'($\sigma_{\rm tot}$)',
-                        fontsize=self.tick_labelsize)
-        # The unit, spelt out under the panel's right end (the y label has no
-        # room for it).
-        ax_r.annotate(_SIGMA_TOT_LABEL, xy=(1, 0), xycoords='axes fraction',
-                      xytext=(0, -0.62 * self.tick_labelsize - 12),
-                      textcoords='offset points', ha='right', va='top',
-                      fontsize=self.legend_fontsize)
+        ax_r.set_ylabel(_RESIDUAL_LABEL, fontsize=self.fontsize)
         for a in (ax, ax_r):
             a.tick_params(axis='both', which='major',
                           labelsize=self.tick_labelsize)
@@ -1082,9 +1082,7 @@ class SEDPlotter:
             Line2D([], [], ls='', marker=self.marker, ms=ms, mfc='0.8',
                    mec='black', mew=0.6, label='Observed'),
             self._error_bar_handle(ax, r'$\pm\sigma_{\rm obs}$ (measured)'),
-            self._error_bar_handle(
-                ax, r'$\pm\sigma_{\rm tot}$ (with fitted excess scatter $s$)',
-                total=True),
+            self._error_bar_handle(ax, _SIGMA_TOT_LEGEND, total=True),
             Line2D([], [], ls='', marker=self.marker_model, ms=ms * 1.1,
                    mfc='none', mec=self.marker_colors_model,
                    mew=self._MODEL_MARKER_LW,
@@ -1529,7 +1527,7 @@ class SEDPlotter:
                     ax.set_ylabel('PDF',
                                   fontsize=self.fontsize,
                                   fontname=self.fontname)
-                    ax.set_xlabel('Age (Gyr)',
+                    ax.set_xlabel('Age $' + _unit(r'{\rm Gyr}') + '$',
                                   fontsize=self.fontsize,
                                   fontname=self.fontname)
 
@@ -1676,7 +1674,7 @@ class SEDPlotter:
         line = ax.add_collection(lc)
         line.zorder = 1000
         cbar = fig.colorbar(line, ax=ax, pad=0.01)
-        cbar.set_label(r'Isochrone mass (M$_{\odot}$)',
+        cbar.set_label('Isochrone mass $' + _unit(r'{\rm M}_{\odot}') + '$',
                        rotation=270,
                        fontsize=self.fontsize,
                        labelpad=28)

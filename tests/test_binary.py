@@ -330,7 +330,7 @@ def test_end_to_end_binary_fit_and_plots(tmp_path, grids):
     # The SED axis is lambda F_lambda, so error bars are lambda * sigma_F.
     import matplotlib.pyplot as plt
     from matplotlib.container import ErrorbarContainer
-    from astroARIADNE.plotter import _SIGMA_TOT_LABEL
+    from astroARIADNE.plotter import _RESIDUAL_LABEL, _SIGMA_TOT_LEGEND
 
     def seg(c):          # the y bar: [(x, y - e), (x, y + e)]
         segs = c.lines[2][-1].get_segments()
@@ -359,16 +359,19 @@ def test_end_to_end_binary_fit_and_plots(tmp_path, grids):
         assert max(a.get_zorder() for a in c_o.lines[2]) > \
             c_t.lines[2][0].get_zorder()
     # residuals in units of sigma_tot: the total bar is +-1, the measurement
-    # error a fraction of it, and the unit is spelt out
+    # error a fraction of it; the y label gives the unit, the legend its
+    # definition
     solid_r, tot_r = bars(ax_r)
     assert [h for h, _ in tot_r] == pytest.approx([1.0] * len(p.wave))
     assert all(0 < h <= 1 + 1e-9 for h, _ in solid_r)
-    assert r'\sigma_{\rm tot}' in ax_r.get_ylabel()
-    assert _SIGMA_TOT_LABEL in [t.get_text() for t in ax_r.texts]
+    assert ax_r.get_ylabel() == _RESIDUAL_LABEL
+    assert ax_r.yaxis.label.get_fontsize() == p.tick_labelsize
+    assert not any(r'\sigma_{\rm tot}' in t.get_text() for t in ax_r.texts)
     legend_text = [t.get_text() for lg in ax.get_children()
                    if isinstance(lg, plt.matplotlib.legend.Legend)
                    for t in lg.get_texts()]
     assert r'$\pm\sigma_{\rm obs}$ (measured)' in legend_text
+    assert _SIGMA_TOT_LEGEND in legend_text
     # components in their own colours, the sum in black
     from matplotlib.colors import to_hex
     lines = {ln.get_label().split(':')[0]: to_hex(ln.get_color())

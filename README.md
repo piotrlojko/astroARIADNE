@@ -909,7 +909,8 @@ carries its measurement error sigma_obs (solid, small caps) in front of the
 total uncertainty the fit used, sigma_tot = sqrt(sigma_obs^2 + s^2) with the
 fitted excess scatter s (dotted, no caps). The residual panel shows
 (observed - model) / sigma_tot, so there the dotted bars are +-1 and the solid
-ones sigma_obs / sigma_tot; the unit is written under the panel.
+ones sigma_obs / sigma_tot; the legend defines sigma_tot.
+Units in axis labels are in square brackets sized to their content.
 
 Plots use STIXGeneral text and STIX math (matching LaTeX/Times documents). Fonts,
 sizes and colours come from `Datafiles/plot_settings.dat`; to change them pass

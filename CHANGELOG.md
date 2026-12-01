@@ -43,12 +43,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   convolved from the same spectra. See `filters.md`.
 
 ### Changed
+- **Plot units in square brackets.** Every axis and colour-bar label with a
+  unit gives it in square brackets sized to their content (`\left[ \right]`),
+  e.g. `lambda [um]`, `T_eff [K]`, `R [R_sun]`, `Age [Gyr]`, `Isochrone mass
+  [M_sun]`, instead of parentheses.
 - **SED plots show both uncertainties of each point.** The measurement error
   sigma_obs is drawn solid with small caps, in front of the total uncertainty
   the fit used, sigma_tot = sqrt(sigma_obs^2 + s^2) with the fitted excess
   scatter s, dotted without caps, in both panels; the legend names both. The
-  residual panel, in units of sigma_tot, now says so (its y label and the
-  definition written under it) and is tall enough for the +-1 sigma_tot bars.
+  residual panel, in units of sigma_tot, now says so (its y label,
+  `Residuals [sigma_tot]`, and the legend entry of the dotted bars, which
+  defines sigma_tot^2 = sigma_obs^2 + s^2) and is tall enough for the +-1
+  sigma_tot bars.
   Before, the main panel showed only sigma_tot and the residual panel only
   sigma_obs / sigma_tot, so a band with a large fitted scatter looked more
   precise than one whose scatter was fixed at zero.
