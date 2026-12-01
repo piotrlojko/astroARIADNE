@@ -47,8 +47,10 @@ _GRID_LABELS = {
 }
 
 
-_FLUX_LABEL = r'$\lambda F_\lambda$ (erg cm$^{-2}$ s$^{-1}$)'
-_WAVE_LABEL = r'$\lambda$ ($\mu$m)'
+
+
+_FLUX_LABEL = r'$\lambda F_\lambda \;\left[{\rm erg}\; {\rm cm}^{-2}\; {\rm s}^{-1} \right]$'
+_WAVE_LABEL = r'$\lambda \;\left[ \mu{\rm m}\right]$'
 _SIGMA_TOT_LABEL = r'$\sigma_{\rm tot} = \sqrt{\sigma_{\rm obs}^2 + s^2}$'
 
 
