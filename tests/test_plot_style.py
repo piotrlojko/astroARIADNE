@@ -140,8 +140,10 @@ def test_units_are_in_sized_square_brackets(tmp_path):
     assert p._param_label('logg') == r'$\log g$'
     # the residuals' unit is sigma_tot, defined (in quadrature) in the legend
     assert _RESIDUAL_LABEL.endswith(r'$\left[\sigma_{\rm tot}\right]$')
+    assert _SIGMA_TOT_LEGEND.startswith(
+        r'$\pm\sigma_{\rm tot}$ (with fitted excess scatter $s$),')
     assert _SIGMA_TOT_LEGEND.endswith(
-        r',' '\n' r'$\sigma_{\rm tot}^2 = \sigma_{\rm obs}^2 + s^2$)')
+        '),' '\n' r'$\sigma_{\rm tot}^2 = \sigma_{\rm obs}^2 + s^2$')
     assert r'\sqrt' not in _SIGMA_TOT_LEGEND
 
 

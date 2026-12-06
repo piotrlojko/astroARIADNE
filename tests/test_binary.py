@@ -365,7 +365,8 @@ def test_end_to_end_binary_fit_and_plots(tmp_path, grids):
     assert [h for h, _ in tot_r] == pytest.approx([1.0] * len(p.wave))
     assert all(0 < h <= 1 + 1e-9 for h, _ in solid_r)
     assert ax_r.get_ylabel() == _RESIDUAL_LABEL
-    assert ax_r.yaxis.label.get_fontsize() == p.tick_labelsize
+    # same size as the other axis labels
+    assert ax_r.yaxis.label.get_fontsize() == p.fontsize
     assert not any(r'\sigma_{\rm tot}' in t.get_text() for t in ax_r.texts)
     legend_text = [t.get_text() for lg in ax.get_children()
                    if isinstance(lg, plt.matplotlib.legend.Legend)
