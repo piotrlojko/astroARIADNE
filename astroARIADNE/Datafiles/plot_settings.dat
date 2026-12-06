@@ -34,8 +34,8 @@ corner_med_c firebrick
 corner_med_style --
 corner_v_c lightcoral
 corner_v_style -.
-corner_fontsize 20
-corner_title_fontsize 18
+corner_fontsize 28
+corner_title_fontsize 26
 corner_tick_fontsize 15
 corner_labelpad 15
 corner_marker sr

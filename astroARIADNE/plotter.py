@@ -1770,8 +1770,8 @@ class SEDPlotter:
             no_fill_contours=True,
             max_n_ticks=4
         )
-        # Wider panels than corner's 2 inches, so the titles fit.
-        fig.set_size_inches(fig.get_size_inches() * 1.1)
+        # Wider panels than corner's 2 inches, so the (large) titles fit.
+        fig.set_size_inches(fig.get_size_inches() * 1.25)
 
         axes = np.array(fig.axes).reshape((theta.shape[0], theta.shape[0]))
 
@@ -1785,7 +1785,10 @@ class SEDPlotter:
                        linestyle=self.corner_v_style)
             t = titles[i]
 
-            ax.set_title(t, fontsize=self.corner_title_fontsize, pad=10)
+            # Left-aligned: a title wider than its panel then runs over the
+            # empty upper triangle instead of the neighbouring histogram.
+            ax.set_title(t, fontsize=self.corner_title_fontsize, pad=12,
+                         loc='left')
 
         for yi in range(theta.shape[0]):
             for xi in range(yi):
@@ -2116,7 +2119,7 @@ class SEDPlotter:
         self.mathtext_fontset = 'stix'
         self.legend_fontsize = 16
         self.filter_cmap = 'turbo'
-        self.corner_title_fontsize = 18
+        self.corner_title_fontsize = 26
         self.model_color_primary = '#1f4e79'
         self.model_color_secondary = '#c1432e'
         self.model_component_alpha = 0.8

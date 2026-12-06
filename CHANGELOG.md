@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   convolved from the same spectra. See `filters.md`.
 
 ### Changed
+- **Larger corner-plot labels.** Axis labels are 28 pt (`corner_fontsize`, was
+  20) and the value titles above the diagonal histograms 26 pt
+  (`corner_title_fontsize`, was 18; also the default for settings files
+  without that key); the panels are 25 % wider than corner's default (was 10 %)
+  and the titles are left-aligned on their panels, so a title wider than its
+  panel runs over the empty upper triangle, not the neighbouring histogram.
 - **Plot units in square brackets.** Every axis and colour-bar label with a
   unit gives it in square brackets sized to their content (`\left[ \right]`),
   e.g. `lambda [um]`, `T_eff [K]`, `R [R_sun]`, `Age [Gyr]`, `Isochrone mass

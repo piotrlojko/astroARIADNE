@@ -53,7 +53,7 @@ def test_settings_file_without_new_keys_still_works(tmp_path):
     cfg.write_text(''.join(old))
     p = _plotter(tmp_path, settings=str(cfg))
     assert (p.mathtext_fontset, p.legend_fontsize, p.filter_cmap,
-            p.corner_title_fontsize) == ('stix', 16, 'turbo', 18)
+            p.corner_title_fontsize) == ('stix', 16, 'turbo', 26)
     assert (p.model_color, p.model_color_primary,
             p.model_color_secondary) == ('black', '#1f4e79', '#c1432e')
     assert p.model_component_alpha == 0.8

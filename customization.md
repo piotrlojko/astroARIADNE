@@ -48,6 +48,7 @@ corner_med_style style
 corner_v_c lightcoral
 corner_v_style style
 corner_fontsize size
+corner_title_fontsize size
 corner_tick_fontsize size
 corner_labelpad pad
 corner_marker marker
@@ -57,7 +58,8 @@ corner_marker marker
 - `corner_med_style` is the linestyle for the median value. You can find a list of styles [here](https://matplotlib.org/3.1.0/gallery/lines_bars_and_markers/linestyles.html)
 - `corner_v_c` is the color for the 1$\sigma$ values.
 - `corner_v_style` is the linestyle for the 1$\sigma$ values.
-- `corner_fontsize` is the fontsize for the titles and axis labels of the corner plot
+- `corner_fontsize` is the fontsize for the axis labels of the corner plot (default 28)
+- `corner_title_fontsize` is the fontsize for the value titles above the diagonal histograms (default 26)
 - `corner_tick_fontsize` is the corner plot tick's font size
 - `corner_labelpad` is the padding value for the axis labels, in case they are too close to the tick labels
 - `corner_marker` is the marker for the median value.
