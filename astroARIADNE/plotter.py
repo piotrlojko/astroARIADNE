@@ -1768,7 +1768,9 @@ class SEDPlotter:
             fill_contours=False,
             plot_datapoints=True,
             no_fill_contours=True,
-            max_n_ticks=4
+            max_n_ticks=4,
+            pcolor_kwargs={"alpha": 0.5},
+            data_kwargs={"alpha": 0.2}
         )
         # Wider panels than corner's 2 inches, so the (large) titles fit.
         fig.set_size_inches(fig.get_size_inches() * 1.25)
